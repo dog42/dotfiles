@@ -13,3 +13,19 @@ desc = "Cut selected files (also to system clipboard)"
 on   = "<C-p>"
 run  = "plugin wayclip paste"
 desc = "Paste files from system clipboard"
+
+# ── Open and clear selection ───────────────────────────────
+[[mgr.prepend_keymap]]
+on   = "<Enter>"
+run  = [ "open", "escape --select" ]
+desc = "Open selected files and clear selection"
+
+[[mgr.prepend_keymap]]
+on   = "o"
+run  = [ "open", "escape --select" ]
+desc = "Open selected files and clear selection"
+
+[[mgr.prepend_keymap]]
+on   = "O"
+run  = [ "open --interactive", "escape --select" ]
+desc = "Open selected files interactively and clear selection"
