@@ -233,18 +233,47 @@ parse_custom_cheatsheets() {
 
 # Detect active window context (nvim, zathura, yazi, or default hyprland)
 detect_context() {
-  local win_class win_title
+  local win_class win_title win_pid
   if command -v hyprctl >/dev/null 2>&1; then
-    win_class=$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty' 2>/dev/null | tr '[:upper:]' '[:lower:]')
-    win_title=$(hyprctl activewindow -j 2>/dev/null | jq -r '.title // empty' 2>/dev/null | tr '[:upper:]' '[:lower:]')
+    local active_json
+    active_json=$(hyprctl activewindow -j 2>/dev/null)
+    if [[ -n "$active_json" && "$active_json" != "null" ]]; then
+      win_class=$(jq -r '.class // empty' <<<"$active_json" 2>/dev/null | tr '[:upper:]' '[:lower:]')
+      win_title=$(jq -r '.title // empty' <<<"$active_json" 2>/dev/null | tr '[:upper:]' '[:lower:]')
+      win_pid=$(jq -r '.pid // empty' <<<"$active_json" 2>/dev/null)
+    fi
   fi
 
+  # Direct GUI window check for zathura
   if [[ "$win_class" =~ zathura ]]; then
     echo "zathura"
-  elif [[ "$win_title" =~ (yazi) || "$win_class" =~ yazi ]]; then
-    echo "yazi"
-  elif [[ "$win_class" =~ nvim || "$win_title" =~ nvim || ("$win_class" =~ (kitty|alacritty|wezterm|ghostty) && "$win_title" =~ (nvim|vim)) ]]; then
+    return
+  fi
+
+  # For terminal emulators, inspect the active child process tree first
+  if [[ -n "$win_pid" && "$win_pid" -gt 0 && "$win_class" =~ (kitty|alacritty|wezterm|ghostty|foot|xterm) ]]; then
+    local proc_tree
+    if command -v pstree >/dev/null 2>&1; then
+      proc_tree=$(pstree -p "$win_pid" 2>/dev/null)
+    fi
+
+    if [[ -n "$proc_tree" ]]; then
+      # nvim / vim takes priority over shell / file manager
+      if grep -qE '\b(nvim|vim)\b' <<<"$proc_tree"; then
+        echo "nvim"
+        return
+      elif grep -qE '\byazi\b' <<<"$proc_tree"; then
+        echo "yazi"
+        return
+      fi
+    fi
+  fi
+
+  # Fallback based on window class and window title (nvim prioritized over yazi)
+  if [[ "$win_class" =~ (nvim|neovide) || "$win_title" =~ (^|[^a-zA-Z0-9_])(nvim|vim)([^a-zA-Z0-9_]|$) ]]; then
     echo "nvim"
+  elif [[ "$win_class" =~ yazi || "$win_title" =~ (^|[^a-zA-Z0-9_])yazi([^a-zA-Z0-9_]|$) ]]; then
+    echo "yazi"
   else
     echo "hyprland"
   fi

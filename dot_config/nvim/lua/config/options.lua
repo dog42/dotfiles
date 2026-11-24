@@ -8,3 +8,7 @@ vim.opt.clipboard = "unnamedplus"
 vim.opt.spelllang = { "de", "en" }
 vim.opt.spell = true
 
+-- Dynamically update window title
+vim.opt.title = true
+
+
