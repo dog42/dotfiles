@@ -267,6 +267,11 @@ detect_context() {
         return
       fi
     fi
+
+    if [[ "$win_class" =~ kitty ]]; then
+      echo "kitty"
+      return
+    fi
   fi
 
   # Fallback based on window class and window title (nvim prioritized over yazi)
@@ -274,6 +279,8 @@ detect_context() {
     echo "nvim"
   elif [[ "$win_class" =~ yazi || "$win_title" =~ (^|[^a-zA-Z0-9_])yazi([^a-zA-Z0-9_]|$) ]]; then
     echo "yazi"
+  elif [[ "$win_class" =~ kitty ]]; then
+    echo "kitty"
   else
     echo "hyprland"
   fi
@@ -334,7 +341,7 @@ prioritize_entries() {
       if (match(line, /Apple Display/))  prio = 44
       if (match(line, /XF86/))  prio = 45
 
-      if (ctx == "nvim" || ctx == "zathura" || ctx == "yazi") {
+      if (ctx == "nvim" || ctx == "zathura" || ctx == "yazi" || ctx == "kitty") {
         prio += 50
       }
     } else if (line ~ /^\[nvim \(U\)/) {
@@ -349,6 +356,8 @@ prioritize_entries() {
       prio = (ctx == "nvim") ? 3 : 56
     } else if (line ~ /^\[Zathura/) {
       prio = (ctx == "zathura") ? 1 : 60
+    } else if (line ~ /^\[kitty/) {
+      prio = (ctx == "kitty") ? 1 : 57
     }
 
     printf "%03d\t%s\n", prio, line
@@ -402,6 +411,10 @@ while [[ $# -gt 0 ]]; do
       FILTER="Zathura"
       shift
       ;;
+    --kitty)
+      FILTER="kitty"
+      shift
+      ;;
     --hypr|--hyprland)
       FILTER="hypr"
       shift
@@ -418,6 +431,7 @@ while [[ $# -gt 0 ]]; do
       echo "  --nvim             Filter only nvim & VimTrick"
       echo "  --yazi             Filter only yazi"
       echo "  --zathura          Filter only zathura"
+      echo "  --kitty            Filter only kitty"
       echo "  --hypr             Filter only hypr"
       echo "  --cheats           Filter only personal VimTricks"
       echo "  -h, --help         Show this help message"

@@ -130,6 +130,13 @@ A searchable list of all system and application keybindings is accessible via `S
 | `CTRL + Print` | Capture screenshot of selected region |
 | `Print` | Capture screenshot of active monitor |
 
+### Terminal (Kitty)
+
+| Shortcut | Description |
+| :--- | :--- |
+| `CTRL + SHIFT + Y` | Copy command line to clipboard (without shell prompt) |
+| `CTRL + SHIFT + P` | Paste from clipboard |
+
 ---
 
 ## 🎨 Centralized Theming

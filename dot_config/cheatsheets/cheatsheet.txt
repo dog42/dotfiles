@@ -24,3 +24,7 @@ VimTrick | f{char} / t{char} | Jump forward to / before character {char} in line
 VimTrick | F{char} / T{char} | Jump backward to / before character {char} in line
 VimTrick | gcc | Comment / uncomment current line
 VimTrick | gc{motion} | Comment / uncomment range (e.g. gcip for paragraph)
+
+# Kitty Terminal Shortcuts
+kitty | Ctrl + Shift + y | Copy command / line without prompt to clipboard
+kitty | Ctrl + Shift + p | Paste from clipboard
