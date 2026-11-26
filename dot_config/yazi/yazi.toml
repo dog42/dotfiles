@@ -8,6 +8,9 @@ play = [
 open = [
   { run = 'xdg-open %s1', desc = "open" },
 ]
+imv = [
+  { run = 'imv %s', orphan = true, desc = "imv" },
+]
 zathura = [
   { run = 'zathura %s1', orphan = true, desc = "zathura" },
 ]
@@ -23,6 +26,7 @@ firefox = [
 
 [open]
 prepend_rules = [
+  { mime = "image/*", use = [ "imv", "open" ] },
   { url = "*.html", use = [ "browser", "edit" ] },
   { url = "*.pdf", use = [  "zathura", "xournalpp", "firefox", "browser" ] },
   { url = "*.tex", use = [ "edit" ] },
