@@ -45,6 +45,15 @@ hl.window_rule({
 	match = { class = "org\\.pwmt\\.zathura" },
 })
 
+-- Obsidian Scratchpad (SUPER + O): zentriertes Floating-Fenster im Special Workspace
+hl.window_rule({
+	workspace = "special:obsidian",
+	float = true,
+	size = "85% 85%",
+	center = true,
+	match = { class = "obsidian-notes" },
+})
+
 hl.config({
 	input = {
 		touchdevice = {

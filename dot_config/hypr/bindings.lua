@@ -16,6 +16,33 @@ hl.bind(
 hl.bind("SUPER + L", hl.dsp.exec_cmd("hyprlock"), { description = "lock screen" })
 hl.bind("SUPER + Y", hl.dsp.exec_cmd(terminal .. " -e yazi"), { description = "file manager" })
 hl.bind("SUPER + N", hl.dsp.exec_cmd(terminal .. " -e nvim"), { description = "editor/nvim" })
+hl.bind("SUPER + O", function()
+	hl.dispatch(hl.dsp.workspace.toggle_special("obsidian"))
+
+	-- Größe dynamisch an den aktuellen Monitor anpassen (85 % × 85 %, inkl. Scale) und zentrieren
+	local w = hl.get_active_window()
+	if w and w[1] then
+		w = w[1]
+	end
+	if w and w.class == "obsidian-notes" and w.floating then
+		local m = hl.get_active_monitor()
+		if m and m[1] then
+			m = m[1]
+		end
+		if m then
+			local scale = m.scale or 1
+			local width = math.floor((m.width / scale) * 0.85)
+			local height = math.floor((m.height / scale) * 0.85)
+			hl.dispatch(hl.dsp.window.resize({ x = width, y = height }))
+			hl.dispatch(hl.dsp.window.center())
+		end
+	end
+end, { description = "Obsidian scratchpad (toggle)" })
+hl.bind(
+	"SUPER + SHIFT + O",
+	hl.dsp.exec_cmd(terminal .. " -e env OBSIDIAN_QUICK=1 nvim"),
+	{ description = "Obsidian new window (quick switch)" }
+)
 hl.bind("SUPER + S", hl.dsp.exec_cmd("localsend"), { description = "localsend" })
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }), { description = "toggle floating window" })
 hl.bind("SUPER + space", hl.dsp.exec_cmd(menu), { description = "launcher" })
