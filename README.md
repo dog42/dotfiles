@@ -16,6 +16,7 @@ Personal Wayland desktop dotfiles for **Arch Linux** and **CachyOS**, managed wi
 - [Component Stack](#-component-stack)
 - [Installation & Bootstrap](#-installation--bootstrap)
 - [Core Keybindings](#-core-keybindings)
+- [Obsidian & Xournal++ Note-Taking](#-obsidian--xournal-note-taking)
 - [Centralized Theming](#-centralized-theming)
 - [Repository Structure](#-repository-structure)
 - [Post-Install Tips & Addons](#-post-install-tips--addons)
@@ -26,6 +27,7 @@ Personal Wayland desktop dotfiles for **Arch Linux** and **CachyOS**, managed wi
 
 * **Centralized Ashen Theme Engine:** A single configuration file (`.chezmoidata/theme-colors.toml`) controls color tokens for Hyprland, Waybar, Kitty, Dunst, Walker, Neovim, Zathura, and Xournal++. Changing values triggers a live reload of all active GUI components without session restarts.
 * **Hyprland in Lua:** Configured using Hyprland's native Lua module system (`hyprland.lua`) with clean separation into `monitors`, `bindings`, `workspaces`, `looknfeel`, and `autostart`.
+* **Obsidian & Xournal++ Workflow:** Modular Neovim knowledge-management setup (`obsidian.nvim`, Normal-mode-only `render-markdown.nvim`, inline Kitty image previews via `snacks.image`, and Xournal++ auto-trimmed PNG sketches) paired with a native Hyprland Lua scratchpad (`SUPER + O`) that dynamically resizes to the active monitor.
 * **Dynamic Waybar Group-Tabs:** Custom Python daemon (`waybar-group-tabs`) providing real-time tab status, scrolling navigation, and a quick-select menu for grouped/tabbed windows.
 * **Context-Aware Keybinding Helper:** Interactive launcher (`showkeybindings`) that detects the active window (Neovim, Yazi, Zathura, or Hyprland) and presents applicable keybindings in Walker.
 * **Custom XKB Symbols:** Tailored keyboard symbols (`gb_umlauts` and `us_umlauts`) providing UK and US layouts with German umlaut mapping via AltGr.
@@ -42,7 +44,8 @@ Personal Wayland desktop dotfiles for **Arch Linux** and **CachyOS**, managed wi
 | **Launcher** | [Walker](https://github.com/abenz1267/walker) + [Elephant](https://github.com/abenz1267/elephant) | Application runner, clipboard manager, and dmenu provider |
 | **Terminal** | [Kitty](https://sw.kovidgoyal.net/kitty/) | GPU-accelerated terminal with Ashen dark palette |
 | **Shell** | [Zsh](https://www.zsh.org/) + [Oh-My-Zsh](https://ohmyz.sh/) | Fast command line with custom `dog` prompt and [zoxide](https://github.com/ajeetdsouza/zoxide) |
-| **Editor** | [Neovim](https://neovim.io/) + [LazyVim](https://www.lazyvim.org/) | Extensible editor with Neo-tree, window navigation, VimTeX, and PlatformIO |
+| **Editor** | [Neovim](https://neovim.io/) + [LazyVim](https://www.lazyvim.org/) | Extensible editor with Neo-tree, `obsidian.nvim`, `render-markdown.nvim`, `snacks.image`, VimTeX, and PlatformIO |
+| **Handwritten Notes** | [Xournal++](https://xournalpp.github.io/) + ImageMagick | Stylus sketches linked in Markdown with automatic 300-DPI transparent PNG export & trim |
 | **File Manager** | [Yazi](https://yazi-rs.github.io/) | Terminal file manager with `wayclip` system clipboard integration |
 | **Document Viewer** | [Zathura](https://pwmt.org/projects/zathura/) | PDF viewer with dark recolor and automatic tab-grouping |
 | **Display Profiles** | [hyprmoncfg](https://github.com/crmne/hyprmoncfg) | Multi-monitor layout switcher and daemon |
@@ -122,6 +125,8 @@ A searchable list of all system and application keybindings is accessible via `S
 | :--- | :--- |
 | `SUPER + B` | Show context-aware keybinding cheatsheet (`showkeybindings`) |
 | `SUPER + N` | Open text editor (Neovim) |
+| `SUPER + O` | Toggle Obsidian scratchpad (`special:obsidian`, centered 85% × 85% floating window, auto-resized per monitor) |
+| `SUPER + SHIFT + O` | Open new Obsidian tiling window directly in Quick Switch (`:Obsidian quick_switch`) |
 | `SUPER + Y` | Open terminal file manager (Yazi) |
 | `SUPER + S` | Launch LocalSend |
 | `SUPER + T` | Open Tailscale VPN menu in Walker |
@@ -136,6 +141,62 @@ A searchable list of all system and application keybindings is accessible via `S
 | :--- | :--- |
 | `CTRL + SHIFT + Y` | Copy command line to clipboard (without shell prompt) |
 | `CTRL + SHIFT + P` | Paste from clipboard |
+
+---
+
+## 📝 Obsidian & Xournal++ Note-Taking
+
+The Neovim note-taking setup is split into three decoupled plugin modules under `dot_config/nvim/lua/plugins/` and integrated directly into Hyprland's Lua configuration.
+
+### Vault Path (`OBSIDIAN_VAULT`)
+
+To keep personal vault paths out of version control, `dot_config/nvim/lua/plugins/obsidian.lua` defaults to the placeholder path `~/Notes/vault` and checks the `OBSIDIAN_VAULT` environment variable first:
+
+```bash
+# Set locally (e.g., in ~/.zshrc.local or your local Hyprland env file):
+export OBSIDIAN_VAULT="$HOME/path/to/your/vault"
+```
+
+All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) resolve the active vault dynamically at runtime from `Obsidian.workspace.path`, so no hardcoded vault paths exist anywhere else in the repository.
+
+### Modular Architecture
+
+* **`obsidian.lua`** (`obsidian-nvim/obsidian.nvim`, `main` branch):
+  * Uses modern `:Obsidian <subcommand>` commands (`legacy_commands = false`) with Telescope picker integration.
+  * Enforces ISO `YYYY-MM-DD` dates for daily notes (`00_inbox/dailies`) and templates (`assets/templates`).
+  * Custom checkbox cycle (`[ ]` → `[x]` → `[-]` → `[>]` → `[~]` → `[!]`) with `create_new = true`.
+  * Custom Backlinks picker (`<leader>ob`) displaying `relative/path.md:line │ context` with preview.
+  * Independent scratchpad session tracking (`OBSIDIAN_SCRATCHPAD=1`, stored temporarily in `/tmp/obsidian_scratchpad_last` and isolated from `persistence.nvim`) plus instant Quick Switch launch (`OBSIDIAN_QUICK=1`).
+* **`markdown.lua`** (`render-markdown.nvim` + `snacks.image`):
+  * Typographic rendering strictly limited to Normal & Command modes (`render_modes = { "n", "c" }`, `anti_conceal.enabled = false`, `concealcursor = "nc"`) so Insert mode always stays 100% raw Markdown.
+  * Inline Kitty image previews via `snacks.image` with automatic vault & `assets/sketches/` path resolution (`math.enabled = false` to avoid conflicts with `render-markdown.nvim`).
+* **`xournal.lua`** (standalone Xournal++ integration):
+  * Creates/edits `.xopp` sketches in `assets/sketches/` with a dark-background template fallback.
+  * Automatically exports 300-DPI transparent PNGs and trims whitespace (+15px transparent border) via ImageMagick (`magick`).
+  * Buffer-local `gf` hook in Markdown opens linked sketches directly in Xournal++, otherwise falls back to `:Obsidian follow_link` or standard `gf`.
+
+### Neovim Note-Taking Keybindings
+
+| Shortcut | Description |
+| :--- | :--- |
+| `<leader>oo` | Open note (Quick Switch) |
+| `<leader>on` | Create new note |
+| `<leader>os` | Search vault (Grep) |
+| `<leader>ot` / `<leader>oy` | Open today's / yesterday's Daily Note (`YYYY-MM-DD`) |
+| `<leader>oT` | Insert template |
+| `<leader>ob` | Show Backlinks (with file path & line number) |
+| `<leader>ol` | Show outgoing links in current note |
+| `<leader>og` | Search tags |
+| `<leader>oc` / `<CR>` | Toggle checkbox / Obsidian Smart Action |
+| `<leader>ox` | Create new Xournal++ sketch & insert Markdown image link |
+| `<leader>oe` / `gf` | Edit Xournal++ sketch under cursor / follow link |
+| `<leader>bq` | Close current buffer (`Snacks.bufdelete()`) |
+
+### Optional Dependencies
+
+```bash
+sudo pacman -S xournalpp imagemagick ripgrep
+```
 
 ---
 
