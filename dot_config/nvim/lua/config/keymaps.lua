@@ -57,3 +57,8 @@ end, { desc = "Spelling suggestions (popup)" })
 vim.keymap.set("n", "<Tab>", function()
   require("neo-tree.command").execute({ toggle = true, dir = LazyVim.root() })
 end, { desc = "Toggle Neo-tree" })
+
+-- Close buffer with <leader>bq
+vim.keymap.set("n", "<leader>bq", function()
+  Snacks.bufdelete()
+end, { desc = "Close Buffer" })
