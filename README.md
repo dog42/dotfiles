@@ -27,13 +27,13 @@ Personal Wayland desktop dotfiles for **Arch Linux** and **CachyOS**, managed wi
 
 ## ✨ Highlights
 
-* **Centralized Ashen Theme Engine:** A single configuration file (`.chezmoidata/theme-colors.toml`) controls color tokens for Hyprland, Hyprlock, Waybar, Kitty, Dunst, Walker, Yazi, Neovim, Zathura, and Xournal++. Changing values triggers a live reload of active GUI components without session restarts.
-* **Hyprland in Lua:** Configured using Hyprland's native Lua module system (`hyprland.lua`) with clean separation into `monitors`, `bindings`, `workspaces`, `looknfeel`, and `autostart`.
-* **Obsidian & Xournal++ Workflow:** Modular Neovim knowledge-management setup (`obsidian.nvim`, Normal-mode-only `render-markdown.nvim`, inline Kitty image previews via `snacks.image`, and Xournal++ auto-trimmed PNG sketches) paired with a native Hyprland Lua scratchpad (`SUPER + O`) that dynamically resizes to the active monitor.
-* **Dynamic Waybar Group-Tabs:** Custom Python daemon (`waybar-group-tabs`) providing real-time tab status, scrolling navigation, and a quick-select menu for grouped/tabbed windows.
-* **Context-Aware Keybinding Helper:** Interactive launcher (`showkeybindings`) that detects the active window or terminal process tree (Neovim, Yazi, Zathura, Kitty, or Hyprland) and presents applicable keybindings in Walker.
-* **Custom XKB Symbols:** Tailored keyboard symbols (`gb_umlauts` and `us_umlauts`) providing UK and US layouts with German umlaut mapping via AltGr.
-* **Automated Bootstrapping:** Self-executing lifecycle scripts install system packages (`pacman` and `yay`), set up Oh-My-Zsh, configure standalone IWD Wi-Fi, and deploy developer tools on initial deployment.
+- **Centralized Ashen Theme Engine:** A single configuration file (`.chezmoidata/theme-colors.toml`) controls color tokens for Hyprland, Hyprlock, Waybar, Kitty, Dunst, Walker, Yazi, Neovim, Zathura, and Xournal++. Changing values triggers a live reload of active GUI components without session restarts.
+- **Hyprland in Lua:** Configured using Hyprland's native Lua module system (`hyprland.lua`) with clean separation into `monitors`, `bindings`, `workspaces`, `looknfeel`, and `autostart`.
+- **Obsidian & Xournal++ Workflow:** Modular Neovim knowledge-management setup (`obsidian.nvim`, Normal-mode-only `render-markdown.nvim`, inline Kitty image previews via `snacks.image`, and Xournal++ auto-trimmed PNG sketches) paired with a native Hyprland Lua scratchpad (`SUPER + O`) that dynamically resizes to the active monitor.
+- **Dynamic Waybar Group-Tabs:** Custom Python daemon (`waybar-group-tabs`) providing real-time tab status, scrolling navigation, and a quick-select menu for grouped/tabbed windows.
+- **Context-Aware Keybinding Helper:** Interactive launcher (`showkeybindings`) that detects the active window or terminal process tree (Neovim, Yazi, Zathura, Kitty, or Hyprland) and presents applicable keybindings in Walker.
+- **Custom XKB Symbols:** Tailored keyboard symbols (`gb_umlauts` and `us_umlauts`) providing UK and US layouts with German umlaut mapping via AltGr.
+- **Automated Bootstrapping:** Self-executing lifecycle scripts install system packages (`pacman` and `yay`), set up Oh-My-Zsh, configure standalone IWD Wi-Fi, and deploy developer tools on initial deployment.
 
 ---
 
@@ -89,6 +89,7 @@ chezmoi apply
 <summary><strong>Automated Setup Scripts</strong></summary>
 
 Chezmoi automatically executes the following provisioning scripts during bootstrap:
+
 1. `run_once_before_00.sh.tmpl`: Unattended installation of Oh-My-Zsh.
 2. `run_onchange_before_pkg.sh.tmpl`: Automated installation of official and AUR packages via `pacman` and `yay`.
 3. `run_once_after_Z0.sh.tmpl`: Standalone IWD Wi-Fi network configuration, PlatformIO CLI, and Tailscale setup.
@@ -179,6 +180,9 @@ To keep personal vault paths out of version control, `dot_config/nvim/lua/plugin
 ```bash
 # Set locally (e.g., in ~/.bashfunc or your local Hyprland env file):
 export OBSIDIAN_VAULT="$HOME/path/to/your/vault"
+# or 
+hl.env("OBSIDIAN_VAULT", "$HOME/path/to/your/vault")
+
 ```
 
 All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) resolve the active vault dynamically at runtime from `Obsidian.workspace.path`, so no hardcoded vault paths exist anywhere else in the repository.
@@ -186,19 +190,19 @@ All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) 
 <details>
 <summary><strong>Modular Architecture</strong></summary>
 
-* **`obsidian.lua`** (`obsidian-nvim/obsidian.nvim`, `main` branch):
-  * Uses modern `:Obsidian <subcommand>` commands (`legacy_commands = false`) with Telescope picker integration.
-  * Enforces ISO `YYYY-MM-DD` dates for daily notes (`00_inbox/dailies`) and templates (`assets/templates`).
-  * Custom checkbox cycle (`[ ]` → `[x]` → `[-]` → `[>]` → `[~]` → `[!]`) with `create_new = true`.
-  * Custom Backlinks picker (`<leader>ob`) displaying `relative/path.md:line │ context` with preview.
-  * Independent scratchpad session tracking (`OBSIDIAN_SCRATCHPAD=1`, stored temporarily in `/tmp/obsidian_scratchpad_last` and isolated from `persistence.nvim`) plus instant Quick Switch launch (`OBSIDIAN_QUICK=1`).
-* **`markdown.lua`** (`render-markdown.nvim` + `snacks.image`):
-  * Typographic rendering strictly limited to Normal & Command modes (`render_modes = { "n", "c" }`, `anti_conceal.enabled = false`, `concealcursor = "nc"`) so Insert mode always stays 100% raw Markdown.
-  * Inline Kitty image previews via `snacks.image` with automatic vault & `assets/sketches/` path resolution (`math.enabled = false` to avoid conflicts with `render-markdown.nvim`).
-* **`xournal.lua`** (standalone Xournal++ integration):
-  * Creates/edits `.xopp` sketches in `assets/sketches/` with a dark-background template fallback.
-  * Automatically exports 300-DPI transparent PNGs and trims whitespace (+15px transparent border) via ImageMagick (`magick`).
-  * Buffer-local `gf` hook in Markdown opens linked sketches directly in Xournal++, otherwise falls back to `:Obsidian follow_link` or standard `gf`.
+- **`obsidian.lua`** (`obsidian-nvim/obsidian.nvim`, `main` branch):
+  - Uses modern `:Obsidian <subcommand>` commands (`legacy_commands = false`) with Telescope picker integration.
+  - Enforces ISO `YYYY-MM-DD` dates for daily notes (`00_inbox/dailies`) and templates (`assets/templates`).
+  - Custom checkbox cycle (`[ ]` → `[x]` → `[-]` → `[>]` → `[~]` → `[!]`) with `create_new = true`.
+  - Custom Backlinks picker (`<leader>ob`) displaying `relative/path.md:line │ context` with preview.
+  - Independent scratchpad session tracking (`OBSIDIAN_SCRATCHPAD=1`, stored temporarily in `/tmp/obsidian_scratchpad_last` and isolated from `persistence.nvim`) plus instant Quick Switch launch (`OBSIDIAN_QUICK=1`).
+- **`markdown.lua`** (`render-markdown.nvim` + `snacks.image`):
+  - Typographic rendering strictly limited to Normal & Command modes (`render_modes = { "n", "c" }`, `anti_conceal.enabled = false`, `concealcursor = "nc"`) so Insert mode always stays 100% raw Markdown.
+  - Inline Kitty image previews via `snacks.image` with automatic vault & `assets/sketches/` path resolution (`math.enabled = false` to avoid conflicts with `render-markdown.nvim`).
+- **`xournal.lua`** (standalone Xournal++ integration):
+  - Creates/edits `.xopp` sketches in `assets/sketches/` with a dark-background template fallback.
+  - Automatically exports 300-DPI transparent PNGs and trims whitespace (+15px transparent border) via ImageMagick (`magick`).
+  - Buffer-local `gf` hook in Markdown opens linked sketches directly in Xournal++, otherwise falls back to `:Obsidian follow_link` or standard `gf`.
 
 </details>
 
@@ -244,10 +248,10 @@ All UI component colors are derived from a single source of truth located at:
 <details>
 <summary><strong>Color Palette Overview</strong></summary>
 
-* **Backgrounds:** Pure OLED black (`#000000`), dark card surface (`#161616`), panel background (`#212121`).
-* **Foregrounds:** Ash white primary text (`#e5e5e5`), muted subtitles (`#a7a7a7`), dim hints (`#686868`).
-* **Accents:** Ember red (`#cc1111`), glowing scarlet (`#e54228`), alert red (`#ff2a2a`).
-* **Status:** Moss green success (`#629c7d`), amber warnings (`#e49a44`), crimson errors (`#c53030`).
+- **Backgrounds:** Pure OLED black (`#000000`), dark card surface (`#161616`), panel background (`#212121`).
+- **Foregrounds:** Ash white primary text (`#e5e5e5`), muted subtitles (`#a7a7a7`), dim hints (`#686868`).
+- **Accents:** Ember red (`#cc1111`), glowing scarlet (`#e54228`), alert red (`#ff2a2a`).
+- **Status:** Moss green success (`#629c7d`), amber warnings (`#e49a44`), crimson errors (`#c53030`).
 
 </details>
 
