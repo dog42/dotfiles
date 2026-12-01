@@ -5,12 +5,18 @@ fileManager = "yazi"
 editor = "nvim"
 menu = "walker"
 
+-- Helper for optional modules
+local function require_optional(name)
+	if package.searchpath(name, package.path) then return require(name) end
+end
+
 -- Load modules
 require("monitors")
 require("input")
 require("bindings")
 require("looknfeel")
 require("envs")
+require_optional("sys_envs")
 require("autostart")
 require("workspaces")
 
