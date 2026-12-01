@@ -11,7 +11,6 @@ local function require_optional(name)
 end
 
 -- Load modules
-require("monitors")
 require("input")
 require("bindings")
 require("looknfeel")
