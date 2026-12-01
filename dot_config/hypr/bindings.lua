@@ -24,7 +24,10 @@ hl.bind("SUPER + O", function()
 	if w and w[1] then
 		w = w[1]
 	end
-	if w and w.class == "obsidian-notes" and w.floating then
+	if w and w.class == "obsidian-notes" then
+		if not w.floating then
+			hl.dispatch(hl.dsp.window.float({ action = "set" }))
+		end
 		local m = hl.get_active_monitor()
 		if m and m[1] then
 			m = m[1]

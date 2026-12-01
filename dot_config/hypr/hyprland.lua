@@ -55,7 +55,7 @@ hl.window_rule({
 hl.window_rule({
 	workspace = "special:obsidian",
 	float = true,
-	size = "85% 85%",
+	size = "(monitor_w*0.85) (monitor_h*0.85)",
 	center = true,
 	match = { class = "obsidian-notes" },
 })
