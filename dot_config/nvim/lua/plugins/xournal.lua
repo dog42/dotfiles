@@ -180,7 +180,7 @@ local spec = {
           end
         end)
       end,
-      desc = "Xournal++: Neue Skizze erstellen",
+      desc = "Xournal++: New sketch",
     },
     {
       "<leader>oe",
@@ -193,7 +193,7 @@ local spec = {
           vim.notify("Kein Skizzen-Link unter dem Cursor gefunden", vim.log.levels.WARN)
         end
       end,
-      desc = "Xournal++: Skizze unter Cursor bearbeiten",
+      desc = "Xournal++: Edit sketch under cursor",
     },
     {
       "<leader>es",
@@ -206,7 +206,7 @@ local spec = {
           vim.notify("Kein Skizzen-Link unter dem Cursor gefunden", vim.log.levels.WARN)
         end
       end,
-      desc = "Xournal++: Skizze unter Cursor bearbeiten (Alias)",
+      desc = "Xournal++: Edit sketch under cursor (alias)",
     },
   },
   config = function()

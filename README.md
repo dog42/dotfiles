@@ -173,6 +173,8 @@ A searchable list of all system and application keybindings is accessible via `S
 
 The Neovim note-taking setup is split into three decoupled plugin modules under `dot_config/nvim/lua/plugins/` and integrated directly into Hyprland's Lua configuration.
 
+> For the complete vault layout, daily/meeting workflow, and step-by-step examples, see **[docs/obsidian-workflow.md](docs/obsidian-workflow.md)**.
+
 ### Vault Path (`OBSIDIAN_VAULT`)
 
 To keep personal vault paths out of version control, `dot_config/nvim/lua/plugins/obsidian.lua` defaults to the placeholder path `~/Notes/vault` and checks the `OBSIDIAN_VAULT` environment variable first:
@@ -192,13 +194,15 @@ All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) 
 
 - **`obsidian.lua`** (`obsidian-nvim/obsidian.nvim`, `main` branch):
   - Uses modern `:Obsidian <subcommand>` commands (`legacy_commands = false`) with Telescope picker integration.
-  - Enforces ISO `YYYY-MM-DD` dates for daily notes (`00_inbox/dailies`) and templates (`assets/templates`).
-  - Custom checkbox cycle (`[ ]` → `[x]` → `[-]` → `[>]` → `[~]` → `[!]`) with `create_new = true`.
+  - Enforces ISO `YYYY-MM-DD` dates for daily notes (`00_inbox/dailies`, template `daily.md`) and templates (`assets/templates`).
+  - Custom checkbox cycle (`[ ]` → `[x]` → `[-]` → `[>]` → `[!]`) with `create_new = true`.
+  - Automatic task migration from past dailies (`00_inbox/dailies/`) and dated meeting sections (`30_meetings/*.md` under `## YYYY-MM-DD`) into `todo.md` (`[!]` → `## Now`, `[ ]` → `## Inbox`, `[-]` → `## Someday`) with source backlinks and `[>]` forwarding; manual immediate trigger via `<leader>om` / `:ObsidianMigrateTasks`.
   - Custom Backlinks picker (`<leader>ob`) displaying `relative/path.md:line │ context` with preview.
-  - Independent scratchpad session tracking (`OBSIDIAN_SCRATCHPAD=1`, stored temporarily in `/tmp/obsidian_scratchpad_last` and isolated from `persistence.nvim`) plus instant Quick Switch launch (`OBSIDIAN_QUICK=1`).
-- **`markdown.lua`** (`render-markdown.nvim` + `snacks.image`):
+  - Independent scratchpad session tracking (`OBSIDIAN_SCRATCHPAD=1`, stored temporarily in `/tmp/obsidian_scratchpad_last` and isolated from `persistence.nvim`): opens today's daily + runs task migration on a new day / after boot, restores last open note during the same day. Plus instant Quick Switch launch (`OBSIDIAN_QUICK=1`).
+- **`markdown.lua`** (`render-markdown.nvim` + `snacks.image` + `nvim-lint`):
   - Typographic rendering strictly limited to Normal & Command modes (`render_modes = { "n", "c" }`, `anti_conceal.enabled = false`, `concealcursor = "nc"`) so Insert mode always stays 100% raw Markdown.
   - Inline Kitty image previews via `snacks.image` with automatic vault & `assets/sketches/` path resolution (`math.enabled = false` to avoid conflicts with `render-markdown.nvim`).
+  - Disables noisy `markdownlint-cli2` inline warnings for Markdown buffers.
 - **`xournal.lua`** (standalone Xournal++ integration):
   - Creates/edits `.xopp` sketches in `assets/sketches/` with a dark-background template fallback.
   - Automatically exports 300-DPI transparent PNGs and trims whitespace (+15px transparent border) via ImageMagick (`magick`).
@@ -211,17 +215,20 @@ All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) 
 
 | Shortcut | Description |
 | :--- | :--- |
+| `<CR>` | Obsidian Smart Action (follow link under cursor or cycle checkbox) |
 | `<leader>oo` | Open note (Quick Switch) |
 | `<leader>on` | Create new note |
 | `<leader>os` | Search vault (Grep) |
-| `<leader>ot` / `<leader>oy` | Open today's / yesterday's Daily Note (`YYYY-MM-DD`) |
+| `<leader>od` / `<leader>oy` | Open today's (+ auto-migrate past tasks) / yesterday's Daily Note (`YYYY-MM-DD`) |
 | `<leader>oT` | Insert template |
+| `<leader>om` | Migrate all open tasks (including today) to `todo.md` |
 | `<leader>ob` | Show Backlinks (with file path & line number) |
 | `<leader>ol` | Show outgoing links in current note |
-| `<leader>og` | Search tags |
-| `<leader>oc` / `<CR>` | Toggle checkbox / Obsidian Smart Action |
+| `<leader>ot` | Search tags |
+| `<leader>oc` | Toggle checkbox |
 | `<leader>ox` | Create new Xournal++ sketch & insert Markdown image link |
 | `<leader>oe` / `gf` | Edit Xournal++ sketch under cursor / follow link |
+| `gx` | Open external file/PDF (`file://...`) or URL in default app |
 | `<leader>bq` | Close current buffer (`Snacks.bufdelete()`) |
 
 </details>
