@@ -196,7 +196,7 @@ All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) 
   - Uses modern `:Obsidian <subcommand>` commands (`legacy_commands = false`) with Telescope picker integration.
   - Enforces ISO `YYYY-MM-DD` dates for daily notes (`00_inbox/dailies`, template `daily.md`) and templates (`assets/templates`).
   - Custom checkbox cycle (`[ ]` → `[x]` → `[-]` → `[>]` → `[!]`) with `create_new = true`.
-  - Automatic task migration from past dailies (`00_inbox/dailies/`) and dated meeting sections (`30_meetings/*.md` under `## YYYY-MM-DD`) into `todo.md` (`[!]` → `## Now`, `[ ]` → `## Inbox`, `[-]` → `## Someday`) with source backlinks and `[>]` forwarding; manual immediate trigger via `<leader>om` / `:ObsidianMigrateTasks`.
+  - Automatic two-way task sync between `todo.md` and past dailies (`00_inbox/dailies/`) / dated meeting sections (`30_meetings/*.md` under `## YYYY-MM-DD`): open tasks migrate into `todo.md` (`[!]` → `## Now`, `[ ]` → `## Inbox`, `[-]` → `## Someday`) with source backlinks and `[>]` forwarding; checking off `- [x]` in `todo.md` moves tasks to `## Done` with `✅ YYYY-MM-DD` and syncs `[>]` → `[x]` back to the source file on save (manual immediate trigger via `<leader>om` / `:ObsidianMigrateTasks`).
   - Custom Backlinks picker (`<leader>ob`) displaying `relative/path.md:line │ context` with preview.
   - Independent scratchpad session tracking (`OBSIDIAN_SCRATCHPAD=1`, stored temporarily in `/tmp/obsidian_scratchpad_last` and isolated from `persistence.nvim`): opens today's daily + runs task migration on a new day / after boot, restores last open note during the same day. Plus instant Quick Switch launch (`OBSIDIAN_QUICK=1`).
 - **`markdown.lua`** (`render-markdown.nvim` + `snacks.image` + `nvim-lint`):
@@ -219,12 +219,13 @@ All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) 
 | `<leader>oo` | Open note (Quick Switch) |
 | `<leader>on` | Create new note |
 | `<leader>os` | Search vault (Grep) |
+| `<leader>ot` / `<leader>oi` | Open `todo.md` / `ideas.md` directly |
 | `<leader>od` / `<leader>oy` | Open today's (+ auto-migrate past tasks) / yesterday's Daily Note (`YYYY-MM-DD`) |
 | `<leader>oT` | Insert template |
 | `<leader>om` | Migrate all open tasks (including today) to `todo.md` |
 | `<leader>ob` | Show Backlinks (with file path & line number) |
 | `<leader>ol` | Show outgoing links in current note |
-| `<leader>ot` | Search tags |
+| `<leader>o#` | Search tags |
 | `<leader>oc` | Toggle checkbox |
 | `<leader>ox` | Create new Xournal++ sketch & insert Markdown image link |
 | `<leader>oe` / `gf` | Edit Xournal++ sketch under cursor / follow link |
