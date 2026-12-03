@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# Initialisiert eine neue (oder unvollständige) Obsidian-Vault mit der
+# kompletten Ordnerstruktur, Templates, Startdateien und CSS-Snippets.
+# Bestehende Dateien werden niemals überschrieben.
+#
+# Nutzung:
+#   obsidian-init-vault [zielordner]
+#   (ohne Argument wird $OBSIDIAN_VAULT oder ~/Notes/vault verwendet)
+
+set -euo pipefail
+
+VAULT_DIR="${1:-${OBSIDIAN_VAULT:-$HOME/Notes/vault}}"
+VAULT_DIR="${VAULT_DIR%/}"
+
+echo "Initialisiere Obsidian-Vault in: $VAULT_DIR"
+
+# 1. Ordnerstruktur anlegen
+dirs=(
+  "00_inbox/dailies"
+  "10_projects"
+  "20_notes"
+  "30_meetings"
+  "90_archive"
+  "assets/templates"
+  "assets/sketches"
+  ".obsidian/snippets"
+)
+
+for d in "${dirs[@]}"; do
+  mkdir -p "$VAULT_DIR/$d"
+done
+
+# Hilfsfunktion: Datei nur anlegen, wenn sie noch nicht existiert
+write_if_missing() {
+  local rel="$1"
+  local dest="$VAULT_DIR/$rel"
+  if [[ -e "$dest" ]]; then
+    echo "  skip   $rel (existiert bereits)"
+    cat >/dev/null
+  else
+    mkdir -p "$(dirname "$dest")"
+    cat >"$dest"
+    echo "  create $rel"
+  fi
+}
+
+# 2. Startdateien
+write_if_missing "todo.md" <<'EOF'
+---
+id: todo
+aliases: []
+tags: []
+---
+# Todo
+
+## Inbox
+
+---
+## Now
+
+---
+## Next
+
+---
+## Someday
+
+---
+## Done
+EOF
+
+write_if_missing "ideas.md" <<'EOF'
+# Ideas & Open Questions
+
+## Open Questions
+
+---
+## Ideas & Concepts
+
+---
+## Review Later
+EOF
+
+write_if_missing "README.md" <<'EOF'
+# Vault Workflow & Reference
+
+The full workflow documentation (folder layout, task migration, keybindings, and examples) is maintained as a single source of truth in the dotfiles repository:
+
+- **Local (Neovim — press `gf`):** [obsidian-workflow.md](~/.local/share/chezmoi/docs/obsidian-workflow.md)
+- **Online (Obsidian Desktop & Mobile — click / `gx`):** [docs/obsidian-workflow.md on GitHub](https://github.com/dog42/dotfiles/blob/main/docs/obsidian-workflow.md)
+EOF
+
+# 3. Templates
+write_if_missing "assets/templates/daily.md" <<'EOF'
+# {{date}}
+
+## Focus
+
+- 
+
+## Notes
+
+- 
+
+## Tasks
+
+- [ ] 
+EOF
+
+write_if_missing "assets/templates/project.md" <<'EOF'
+---
+created: {{date}}
+status: active
+---
+
+# {{title}}
+
+## Goal
+- 
+
+## References
+- 
+
+## Notes
+- 
+
+## Tasks
+- [ ] 
+EOF
+
+write_if_missing "assets/templates/meeting.md" <<'EOF'
+# {{title}}
+
+## Info & Next Agenda
+- **Turnus:** 
+- **Teilnehmende:** 
+- **Themen für nächste Sitzung:**
+  - 
+
+---
+
+## {{date}}
+
+- **Teilnehmende:** 
+- **Notizen:**
+  - 
+- **Beschlüsse:**
+  - 
+- **Aufgaben:**
+  - [ ] 
+EOF
+
+write_if_missing "assets/templates/meeting-entry.md" <<'EOF'
+## {{date}}
+
+- **Teilnehmende:** 
+- **Notizen:**
+  - 
+- **Beschlüsse:**
+  - 
+- **Aufgaben:**
+  - [ ] 
+EOF
+
+# 4. Obsidian CSS-Snippet
+write_if_missing ".obsidian/snippets/embed-full-height.css" <<'EOF'
+/* Zeigt eingebettete Notizen (![[...]]) in der Obsidian-App in voller Höhe ohne Scrollbalken an */
+.markdown-embed-content {
+  max-height: none !important;
+  overflow: visible !important;
+}
+EOF
+
+echo ""
+echo "Fertig! Nächste Schritte für eine neue Vault:"
+echo "  1. OBSIDIAN_VAULT=\"$VAULT_DIR\" in ~/.config/hypr/sys_envs.lua (oder Shell) setzen"
+echo "  2. In der Obsidian-App Daily Notes (00_inbox/dailies, YYYY-MM-DD, assets/templates/daily),"
+echo "     Templates (assets/templates, YYYY-MM-DD, HH:mm) und CSS-Snippet embed-full-height aktivieren"

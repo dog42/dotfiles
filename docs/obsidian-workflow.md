@@ -29,6 +29,8 @@ vault/
     └── snippets/            # embed-full-height.css (full-height ![[...]] embeds in Obsidian)
 ```
 
+> **Bootstrapping a new vault:** run `obsidian-init-vault ~/path/to/new/vault` to create all folders, templates, `todo.md`, `ideas.md`, `README.md`, and the CSS snippet automatically (existing files are never overwritten).
+
 ---
 
 ## 2. Daily Workflow (Funnel Principle)

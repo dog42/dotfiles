@@ -189,6 +189,12 @@ hl.env("OBSIDIAN_VAULT", "$HOME/path/to/your/vault")
 
 All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) resolve the active vault dynamically at runtime from `Obsidian.workspace.path`, so no hardcoded vault paths exist anywhere else in the repository.
 
+To bootstrap a brand-new empty vault (folders, templates, `todo.md`, `ideas.md`, `README.md`, and the CSS snippet without overwriting existing files), run:
+
+```bash
+obsidian-init-vault ~/path/to/your/vault
+```
+
 <details>
 <summary><strong>Modular Architecture</strong></summary>
 
