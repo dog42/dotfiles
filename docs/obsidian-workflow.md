@@ -35,10 +35,9 @@ vault/
 
 **Golden rule:** `todo.md` is the single source of truth for open tasks — no duplicate tracking.
 
-1. **Start of day (`SUPER + O`):**
-   - On the first launch after boot (or on a new day), the scratchpad automatically opens/creates today's daily note (`00_inbox/dailies/YYYY-MM-DD.md`) using `assets/templates/daily.md`.
-   - At the same time, **automatic task migration** runs once and collects unfinished tasks from previous dailies and meetings into `todo.md`.
-   - For the rest of the day, `SUPER + O` restores your last open note.
+1. **Start of day (Autostart / `SUPER + O`):**
+   - At system startup (`autostart.lua`), the Obsidian scratchpad opens automatically after a short 3s delay, runs **automatic task migration**, and displays `todo.md` (left) and today's daily note (right) side-by-side in a split (`Ctrl+h`/`Ctrl+l` to switch panes, `SUPER + O` to hide anytime).
+   - On a new day without rebooting, `SUPER + O` automatically opens/creates today's daily note (`00_inbox/dailies/YYYY-MM-DD.md`) and runs task migration; during the rest of the day, `SUPER + O` restores your last open note.
 2. **Capture during the day (`00_inbox/dailies/YYYY-MM-DD.md`):**
    - Dump quick notes, phone calls, tasks, ideas, and questions into today's daily without overthinking.
    - Anything finished on the same day is checked off right in the daily (`<CR>` → `- [x]`).

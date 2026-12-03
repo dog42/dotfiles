@@ -437,6 +437,7 @@ return {
     })
 
     local is_scratchpad = vim.env.OBSIDIAN_SCRATCHPAD == "1"
+    local is_start_todo = vim.env.OBSIDIAN_START_TODO == "1"
     local is_quick = vim.env.OBSIDIAN_QUICK == "1"
     if not is_scratchpad and not is_quick then
       return
@@ -474,6 +475,13 @@ return {
         vim.schedule(function()
           vim.cmd.cd(get_vault_root())
           if is_scratchpad then
+            if is_start_todo then
+              migrate_tasks({ include_today = false, silent = true })
+              open_vault_file("todo.md")
+              vim.cmd("vsplit")
+              vim.cmd("Obsidian today")
+              return
+            end
             local today = os.date("%Y-%m-%d")
             if vim.fn.filereadable(state_file) == 1 then
               local state = vim.fn.readfile(state_file)
