@@ -94,10 +94,11 @@ In any Markdown buffer inside the vault, `<CR>` (`Enter`) triggers `obsidian.nvi
 
 | Shortcut | Action |
 | :--- | :--- |
-| `<CR>` | **Smart action:** follow link under cursor or cycle checkbox |
+| `<CR>` | **Smart action:** follow link/external file under cursor or cycle checkbox |
 | `<leader>oo` | Quick switch to any note (`:Obsidian quick_switch`) |
 | `<leader>os` | Full-text search across the vault (`:Obsidian search`) |
 | `<leader>on` | Create a new note (`:Obsidian new`) |
+| `<leader>of` | Insert file/image from parent workspace (`![[path\|filename]]` / `[[path\|filename]]`) |
 | `<leader>ot` | Open `todo.md` directly |
 | `<leader>oi` | Open `ideas.md` directly |
 | `<leader>od` | Open today's daily note (+ auto-migrate past tasks) |
@@ -183,18 +184,18 @@ In any Markdown buffer inside the vault, `<CR>` (`Enter`) triggers `obsidian.nvi
 1. Place the cursor where the diagram should appear and press `<leader>ox`.
 2. Enter a name (e.g. `2026-12-02-network-layout`) → Xournal++ launches.
 3. Draw your sketch, save (`Ctrl+S`), and close Xournal++.
-4. Neovim automatically exports a transparent 300-DPI PNG, trims whitespace, saves it to `assets/sketches/`, and inserts `![2026-12-02-network-layout](assets/sketches/2026-12-02-network-layout.png)` (rendered inline in Kitty).
+4. Neovim automatically exports a transparent 300-DPI PNG, trims whitespace, saves it to `assets/sketches/`, and inserts `![[assets/sketches/2026-12-02-network-layout.png|2026-12-02-network-layout]]` (rendered inline in Kitty).
 5. To edit the sketch later, put the cursor on the image link and press `gf` (or `<leader>oe`) → reopens the `.xopp` source and updates the PNG on close.
 
-### Example 5: Linking External PDFs (Outside the Vault)
-1. Open `yazi` (`SUPER + Y`), highlight the PDF in your Seafile workspace, and press `cc` to copy its full path.
-2. Insert a `file://` Markdown link in your note (wrap in `<...>` if the path contains spaces):
+### Example 5: Linking External Files, PDFs & Images (Parent Workspace)
+1. Press `<leader>of` inside a Markdown note to fuzzy-search the parent workspace folder (e.g. `work/`).
+2. Select a file and hit `<CR>` → Neovim inserts a portable, OS-independent wikilink with the filename as alias:
    ```markdown
-   [Proposal PDF](file:///home/user/Seafile/work/project/proposal.pdf)
+   ![[lehre/es/folien/v8_motoren/img/motor.png|motor.png]]
+   [[lehre/uc/folien/v6_rs232_spi/v6_rs232_spi.pdf|v6_rs232_spi.pdf]]
    ```
-3. **In Neovim:** place the cursor on the link and press `gx` → opens directly in Zathura.
-4. **In the Obsidian desktop app:** click the link → opens in your default PDF viewer.
-   *(Tip: if a PDF also needs to be accessible on Obsidian Mobile, place a copy in `vault/assets/` and link it via `[[proposal.pdf]]`.)*
+3. **In Neovim:** images render inline in Kitty (`snacks.image`), and pressing `<CR>` or `gx` on a PDF/file opens it directly in the default app (e.g. Zathura).
+4. **In Obsidian (Desktop & Android):** works identically without `../../` paths or absolute paths, and links stay valid when moving notes across vault folders.
 
 ---
 

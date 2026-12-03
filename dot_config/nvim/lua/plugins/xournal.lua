@@ -71,7 +71,7 @@ function M.create_or_edit_sketch(sketch_name, is_new)
               if is_new then
                 local line = vim.api.nvim_get_current_line()
                 if not line:find(sketch_name, 1, true) then
-                  local link = string.format("![%s](%s)", sketch_name, rel_png)
+                  local link = string.format("![[%s|%s]]", rel_png, sketch_name)
                   vim.api.nvim_put({ link }, "c", true, true)
                 end
               end
@@ -125,6 +125,7 @@ function M.get_link_under_cursor()
     or line:match("%(([^%)]+%.xopp)%)")
     or line:match("%[%[([^%]]+%.xopp)%]%]")
   if sketch_target then
+    sketch_target = sketch_target:gsub("|.*$", "")
     return sketch_target, sketch_target, "Sketch"
   end
 

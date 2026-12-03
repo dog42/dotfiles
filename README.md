@@ -201,7 +201,8 @@ All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) 
   - Independent scratchpad session tracking (`OBSIDIAN_SCRATCHPAD=1`, stored temporarily in `/tmp/obsidian_scratchpad_last` and isolated from `persistence.nvim`): opens today's daily + runs task migration on a new day / after boot, restores last open note during the same day. Plus instant Quick Switch launch (`OBSIDIAN_QUICK=1`).
 - **`markdown.lua`** (`render-markdown.nvim` + `snacks.image` + `nvim-lint`):
   - Typographic rendering strictly limited to Normal & Command modes (`render_modes = { "n", "c" }`, `anti_conceal.enabled = false`, `concealcursor = "nc"`) so Insert mode always stays 100% raw Markdown.
-  - Inline Kitty image previews via `snacks.image` with automatic vault & `assets/sketches/` path resolution (`math.enabled = false` to avoid conflicts with `render-markdown.nvim`).
+  - Inline Kitty image previews via `snacks.image` with unified path resolution across the vault, its parent workspace directory (for portable Android/Linux wikilinks), and `assets/sketches/` (`math.enabled = false` to avoid conflicts with `render-markdown.nvim`).
+  - Buffer-local `<leader>of` Telescope picker to fuzzy-insert files/images from the parent workspace as `![[path|filename]]` / `[[path|filename]]`, plus `<CR>` and `gx` support to open linked external files/PDFs directly in the default app.
   - Disables noisy `markdownlint-cli2` inline warnings for Markdown buffers.
 - **`xournal.lua`** (standalone Xournal++ integration):
   - Creates/edits `.xopp` sketches in `assets/sketches/` with a dark-background template fallback.
@@ -215,9 +216,10 @@ All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) 
 
 | Shortcut | Description |
 | :--- | :--- |
-| `<CR>` | Obsidian Smart Action (follow link under cursor or cycle checkbox) |
+| `<CR>` | Obsidian Smart Action (follow link/external file under cursor or cycle checkbox) |
 | `<leader>oo` | Open note (Quick Switch) |
 | `<leader>on` | Create new note |
+| `<leader>of` | Insert file/image from parent workspace (`![[path\|filename]]` / `[[path\|filename]]`) |
 | `<leader>os` | Search vault (Grep) |
 | `<leader>ot` / `<leader>oi` | Open `todo.md` / `ideas.md` directly |
 | `<leader>od` / `<leader>oy` | Open today's (+ auto-migrate past tasks) / yesterday's Daily Note (`YYYY-MM-DD`) |
@@ -227,9 +229,9 @@ All other modules (`xournal.lua`, `snacks.image`, and the Hyprland keybindings) 
 | `<leader>ol` | Show outgoing links in current note |
 | `<leader>o#` | Search tags |
 | `<leader>oc` | Toggle checkbox |
-| `<leader>ox` | Create new Xournal++ sketch & insert Markdown image link |
+| `<leader>ox` | Create new Xournal++ sketch & insert wikilink image embed (`![[...\|...]]`) |
 | `<leader>oe` / `gf` | Edit Xournal++ sketch under cursor / follow link |
-| `gx` | Open external file/PDF (`file://...`) or URL in default app |
+| `gx` | Open linked file/PDF (vault or parent workspace) or URL in default app |
 | `<leader>bq` | Close current buffer (`Snacks.bufdelete()`) |
 
 </details>
