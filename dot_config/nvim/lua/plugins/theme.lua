@@ -70,8 +70,17 @@ return {
           {
             "filename",
             symbols = {
-              modified = " +++UNSAVED+++",
+              modified = "",
             },
+          },
+          {
+            function()
+              return "! UNSAVED !"
+            end,
+            cond = function()
+              return vim.bo.modified
+            end,
+            color = { fg = colors.background, bg = colors.warning, gui = "bold" },
           },
         },
       },
